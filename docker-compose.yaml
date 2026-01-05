@@ -1,0 +1,30 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16
+    container_name: site-db
+    environment:
+      POSTGRES_DB: stats
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  api:
+    build: .
+    container_name: site-api
+    environment:
+      DB_DSN: postgres://user:pass@db:5432/stats?sslmode=disable
+    depends_on:
+      - db
+    volumes:
+      - ./data:/data
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
+
